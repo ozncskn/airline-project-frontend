@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>MSKU Havayolları - Premium Seyahat Planlayıcı</title>
+    <style>
+        /* ✨ ULTRA MINIMALIST & PREMIUM RE-DESIGN SYSTEM */
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            margin: 0; 
+            padding: 0; 
+            background-color: #f6f8fa; 
+            color: #1e293b; 
+            min-height: 100vh;
+        }
+        
+        /* MODERN VE SADE KAHRAMAN KATMANI */
+        header { 
+            position: relative;
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.8) 0%, rgba(30, 41, 59, 0.6) 100%),
+                        url('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1200&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white; 
+            padding: 80px 20px 130px 20px; 
+            text-align: center; 
+        }
+        header h1 { margin: 0; font-size: 2.5em; font-weight: 700; letter-spacing: -0.5px; text-shadow: 0 2px 6px rgba(0,0,0,0.4); }
+        header p { margin: 8px 0 0 0; opacity: 0.75; font-size: 1.1em; font-weight: 300; text-shadow: 0 1px 4px rgba(0,0,0,0.3); }
+        
+        .container { max-width: 1100px; margin: -70px auto 60px auto; padding: 0 20px; position: relative; z-index: 10; }
+        
+        /* 🎫 MODERN YATAY SEYAHAT PANELİ */
+        .search-card { 
+            background: #ffffff; 
+            padding: 24px; 
+            border-radius: 16px; 
+            box-shadow: 0 20px 40px rgba(15, 23, 42, 0.06); 
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+        
+        /* AKILLI SWITCH BUTONLARI */
+        .trip-type-container { margin-bottom: 20px; display: flex; gap: 24px; padding-left: 4px; }
+        .trip-type-container label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 500; color: #64748b; font-size: 0.9em; transition: 0.2s; }
+        .trip-type-container label:hover { color: #0f172a; }
+        .trip-type-container input[type="radio"] { width: 16px; height: 16px; margin: 0; accent-color: #0f172a; cursor: pointer; }
+        
+        /* YATAY ENTEGRE GRID DÜZENİ */
+        .search-bar-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1.2fr 1fr 1fr 0.8fr auto;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #ffffff;
+        }
+        
+        .search-item {
+            padding: 12px 16px;
+            border-right: 1px solid #cbd5e1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .search-item:nth-last-child(2) { border-right: none; }
+        
+        .search-item label { 
+            display: block; 
+            margin-bottom: 4px; 
+            font-weight: 600; 
+            color: #94a3b8; 
+            font-size: 0.75em; 
+            text-transform: uppercase; 
+            letter-spacing: 0.5px; 
+        }
+        
+        .search-item select, .search-item input { 
+            width: 100%; 
+            padding: 4px 0; 
+            border: none !important; 
+            border-radius: 0 !important;
+            font-size: 0.95em; 
+            font-weight: 500;
+            background: transparent !important; 
+            color: #0f172a;
+            outline: none !important;
+            box-shadow: none !important;
+            cursor: pointer;
+        }
+        
+        .search-action-container { display: flex; align-items: center; padding: 8px; background: #ffffff; }
+        .search-btn { 
+            height: 100%;
+            padding: 0 30px; 
+            background-color: #1e3a8a; 
+            color: white; 
+            border: none; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            font-size: 1em; 
+            font-weight: 600; 
+            transition: background 0.15s ease;
+            white-space: nowrap;
+        }
+        .search-btn:hover { background-color: #1d4ed8; }
+        
+        /* 🛫 MODERN FLAT UÇUŞ KARTLARI */
+        .results-section { margin-top: 40px; }
+        .step-title-badge { background: #f1f5f9; color: #1e3a8a; padding: 6px 14px; border-radius: 6px; font-size: 0.85em; font-weight: 600; display: inline-block; margin-bottom: 16px; border: 1px solid #e2e8f0; }
+        .step-title-badge.return-badge { background: #fff7ed; color: #c2410c; border-color: #ffedd5; }
+        
+        .flight-card { 
+            background: #ffffff; 
+            border-radius: 12px; 
+            padding: 24px; 
+            margin-bottom: 16px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            border: 1px solid #e2e8f0;
+            border-left: 5px solid #1e3a8a;
+            transition: all 0.2s ease; 
+        }
+        .flight-card.selected-card { background: #f0fdf4; border-color: #10b981; box-shadow: 0 0 0 1px #10b981; border-left-color: #10b981; }
+        .flight-card:hover { border-color: #cbd5e1; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.03); }
+        
+        .flight-info { flex: 2; }
+        .flight-route { font-size: 1.3em; font-weight: 700; color: #1e3a8a; display: flex; align-items: center; gap: 8px; }
+        .flight-time { margin-top: 6px; color: #475569; font-size: 0.9em; line-height: 1.5; }
+        .flight-id-badge { display: inline-block; background: #f8fafc; color: #64748b; padding: 3px 8px; border-radius: 4px; font-size: 0.8em; font-weight: 500; margin-top: 8px; border: 1px solid #e2e8f0; }
+        
+        .booking-options { flex: 1; display: flex; gap: 12px; justify-content: flex-end; }
+        .class-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; text-align: center; width: 125px; display: flex; flex-direction: column; justify-content: space-between; }
+        .class-box.business { border-color: #fef08a; background: #fffde7; }
+        
+        .class-title { font-size: 0.75em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #64748b; }
+        .class-box.business .class-title { color: #854d0e; }
+        .class-price { font-size: 1.25em; font-weight: 700; margin: 6px 0; color: #0f172a; }
+        .class-seats { font-size: 0.75em; color: #64748b; margin-bottom: 8px; }
+        
+        .book-btn { background: #1e3a8a; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-weight: 600; font-size: 0.85em; transition: background 0.15s; }
+        .book-btn:hover { background: #1d4ed8; }
+        .class-box.business .book-btn { background: #eab308; color: #0f172a; }
+        .class-box.business .book-btn:hover { background: #ca8a04; }
+        .no-seat { background: #ef4444 !important; color: white !important; cursor: not-allowed; opacity: 0.6; }
+
+        /* ✉️ AMBİYANS MODAL DÜZENİ */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.3); backdrop-filter: blur(4px); z-index: 1000; justify-content: center; align-items: center; }
+        .modal-card { background: #ffffff; padding: 30px; border-radius: 16px; width: 100%; max-width: 520px; max-height: 85vh; overflow-y: auto; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15); position: relative; box-sizing: border-box; border: 1px solid #e2e8f0; }
+        .modal-header { font-size: 1.35em; font-weight: 700; color: #0f172a; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 12px; }
+        .close-modal { cursor: pointer; font-size: 1.2em; color: #94a3b8; }
+        
+        .modal-summary { background: #f8fafc; padding: 14px; border-radius: 8px; font-size: 0.9em; margin-bottom: 25px; border-left: 4px solid #1e3a8a; line-height: 1.6; color: #334155; }
+        .passenger-section { background: #ffffff; border: 1px solid #e2e8f0; padding: 16px; border-radius: 8px; margin-bottom: 16px; }
+        .passenger-section h4 { margin: 0 0 12px 0; color: #0f172a; font-size: 1em; border-bottom: 1px solid #f1f5f9; padding-bottom: 6px; }
+        
+        .modal-footer { margin-top: 30px; display: flex; gap: 12px; }
+        .cancel-btn { background: #f1f5f9; color: #475569; border: none; padding: 12px; border-radius: 6px; cursor: pointer; font-weight: 600; flex: 1; }
+        .cancel-btn:hover { background: #e2e8f0; }
+        .confirm-btn { background: #1e3a8a; color: white; border: none; padding: 12px; border-radius: 6px; cursor: pointer; font-weight: 600; flex: 2; font-size: 0.95em; }
+        .confirm-btn:hover { background: #1d4ed8; }
+        
+        .loading-view { display: none; text-align: center; padding: 40px 20px; }
+        .spinner { border: 3px solid #f1f5f9; border-top: 3px solid #1e3a8a; border-radius: 50%; width: 36px; height: 36px; animation: spin 0.8s linear infinite; margin: 0 auto 20px auto; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        .success-view { display: none; text-align: center; }
+        .pnr-box { background: #ecfdf5; color: #047857; font-size: 1.5em; font-weight: bold; padding: 14px; border-radius: 8px; border: 2px dashed #059669; margin: 20px 0; letter-spacing: 2px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>MSKU Havayolları</h1>
+    <p>Premium Uçuş Deneyimi ve Esnek Rezervasyon</p>
+</header>
+
+<div class="container">
+    <div class="search-card">
+        <div class="trip-type-container">
+            <label><input type="radio" name="trip-type" value="one-way" checked onchange="toggleReturnDate()"> Tek Yön</label>
+            <label><input type="radio" name="trip-type" value="round-trip" onchange="toggleReturnDate()"> Gidiş - Dönüş</label>
+        </div>
+
+        <div class="search-bar-grid">
+            <div class="search-item">
+                <label>Nereden</label>
+                <select id="search-from"></select>
+            </div>
+            <div class="search-item">
+                <label>Nereye</label>
+                <select id="search-to"></select>
+            </div>
+            <div class="search-item">
+                <label>Gidiş Tarihi</label>
+                <input type="date" id="search-date" onchange="updateReturnMinDate()">
+            </div>
+            <div class="search-item">
+                <label>Dönüş Tarihi</label>
+                <input type="date" id="search-return-date" disabled style="cursor:not-allowed; opacity: 0.5;">
+            </div>
+            <div class="search-item">
+                <label>Yolcu</label>
+                <input type="number" id="search-passengers" value="1" min="1" max="9" oninput="if(this.value < 1) this.value = 1; if(this.value > 9) this.value = 9;">
+            </div>
+            <div class="search-action-container">
+                <button class="search-btn" onclick="searchFlights()">Uçuş Ara</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="results-section">
+        <div id="departure-section" style="display: none;">
+            <div class="step-title-badge">1. Adım: Gidiş Seferinizi Seçin</div>
+            <div id="departure-flights-list"></div>
+        </div>
+
+        <div id="return-section" style="display: none; margin-top: 30px;">
+            <div class="step-title-badge return-badge">2. Adım: Dönüş Seferinizi Seçin</div>
+            <div id="return-flights-list"></div>
+        </div>
+
+        <div id="initial-message">
+            <p style="text-align:center; color:#64748b; padding:45px; background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0;">
+                Seyahat etmek istediğiniz tarih và rotayı seçip <strong>"Uçuş Ara"</strong> butonuna basarak seferleri listeleyebilirsiniz.
+            </p>
+        </div>
+    </div>
+</div>
+
+<div id="booking-modal" class="modal-overlay">
+    <div class="modal-card">
+        <div class="modal-header">
+            <span id="modal-title">Yolcu Bilgileri</span>
+            <span class="close-modal" onclick="closeBookingModal()">&times;</span>
+        </div>
+        
+        <div id="modal-flight-summary" class="modal-summary"></div>
+
+        <div id="step-passenger">
+            <form id="passenger-form" onsubmit="goToPaymentStep(event)">
+                <div id="dynamic-passengers-container"></div>
+                <div class="passenger-section" style="background: #f8fafc; border-color: #cbd5e1;">
+                    <h4>İletişim ve E-Bilet Bilgileri</h4>
+                    <div class="form-group" style="margin-bottom: 15px;">
+                        <label style="color:#475569;">E-Posta Adresi:</label>
+                        <input type="email" id="passenger_email" required placeholder="ornek@example.com" style="background-color: #fff; border: 1px solid #cbd5e1 !important; border-radius: 6px !important; padding: 10px !important;">
+                    </div>
+                    <div class="form-group">
+                        <label style="color:#475569;">Telefon Numarası:</label>
+                        <input type="tel" id="passenger_phone" required maxlength="14" placeholder="05XX-XXX-XX-XX" oninput="formatPhoneNumber(this)" style="background-color: #fff; border: 1px solid #cbd5e1 !important; border-radius: 6px !important; padding: 10px !important;">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="cancel-btn" onclick="closeBookingModal()">İptal</button>
+                    <button type="submit" class="confirm-btn">Ödeme Adımına Geç ➔</button>
+                </div>
+            </form>
+        </div>
+
+        <div id="step-payment" style="display: none;">
+            <form id="payment-form" onsubmit="startPaymentProcess(event)">
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label style="color:#475569;">Kart Üzerindeki İsim:</label>
+                    <input type="text" id="card_name" required placeholder="Ahmet Yılmaz" style="border: 1px solid #cbd5e1 !important; border-radius: 6px !important; padding: 10px !important;">
+                </div>
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label style="color:#475569;">Kart Numarası:</label>
+                    <input type="text" id="card_number" required maxlength="19" placeholder="XXXX-XXXX-XXXX-XXXX" oninput="formatCardNumber(this)" style="border: 1px solid #cbd5e1 !important; border-radius: 6px !important; padding: 10px !important;">
+                </div>
+                <div class="flex-row" style="margin-bottom: 0;">
+                    <div class="form-group">
+                        <label style="color:#475569;">Son Kullanma (AA/YY):</label>
+                        <input type="text" id="card_expiry" required maxlength="5" placeholder="12/29" pattern="(0[1-9]|1[0-2])\/[0-9]{2}" style="border: 1px solid #cbd5e1 !important; border-radius: 6px !important; padding: 10px !important;">
+                    </div>
+                    <div class="form-group">
+                        <label style="color:#475569;">CVC:</label>
+                        <input type="password" id="card_cvc" required maxlength="3" pattern="[0-9]{3}" placeholder="***" style="border: 1px solid #cbd5e1 !important; border-radius: 6px !important; padding: 10px !important;">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="cancel-btn" onclick="backToPassengerStep()">⬅ Geri Dön</button>
+                    <button type="submit" class="confirm-btn" style="background: #10b981;">Ödemeyi Güvenli Tamamla</button>
+                </div>
+            </form>
+        </div>
+
+        <div id="step-loading" class="loading-view">
+            <div class="spinner"></div>
+            <h3>Ödemeniz Onaylanıyor...</h3>
+            <p style="color:#64748b; font-size:0.9em;">Lütfen sayfayı kapatmayın veya yenilemeyin.</p>
+        </div>
+
+        <div id="step-success" class="success-view">
+            <div style="font-size: 3.5em; color: #10b981;">🎉</div>
+            <h2 style="color: #065f46; margin-top:10px;">Biletleriniz Hazır!</h2>
+            <p style="color:#475569;">Uçuş kaydı tüm yolcular için başarıyla oluşturulmuştur.</p>
+            <div id="generated-pnr" class="pnr-box">MSKUXXXX</div>
+            <p style="font-size: 0.95em; color:#64748b; line-height: 1.6;">
+                Uçuş detaylarınız ve e-biletiniz <strong id="sent-email-target" style="color:#1e3a8a;"></strong> adresine başarıyla gönderilmiştir.
+            </p>
+            <button type="button" onclick="closeBookingModal()" class="confirm-btn" style="margin-top:20px; width:100%;">Kapat</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API_URL = 'http://127.0.0.1:5001/api/flights';
+    let allFlights = [];
+    
+    let bookingCart = {
+        isRoundTrip: false,
+        departureFlight: null,
+        departureClass: null,
+        returnFlight: null,
+        returnClass: null
+    };
+
+    function formatPhoneNumber(input) {
+        let value = input.value.replace(/\D/g, ''); 
+        if (value.length > 0 && value[0] !== '0') { value = '0' + value; }
+        let formatted = '';
+        if (value.length > 0) formatted += value.substring(0, 4);
+        if (value.length > 4) formatted += '-' + value.substring(4, 7);
+        if (value.length > 7) formatted += '-' + value.substring(7, 9);
+        if (value.length > 9) formatted += '-' + value.substring(9, 11);
+        input.value = formatted;
+    }
+
+    function toggleReturnDate() {
+        const type = document.querySelector('input[name="trip-type"]:checked').value;
+        const returnInput = document.getElementById('search-return-date');
+        if (type === 'round-trip') {
+            returnInput.disabled = false;
+            returnInput.style.opacity = '1';
+            returnInput.style.cursor = 'text';
+            returnInput.required = true;
+            updateReturnMinDate(); // Gidiş-Dönüş'e geçildiğinde kısıtlamayı tetikle
+        } else {
+            returnInput.disabled = true;
+            returnInput.style.opacity = '0.5';
+            returnInput.style.cursor = 'not-allowed';
+            returnInput.required = false;
+            returnInput.value = '';
+        }
+    }
+
+    // 🔒 FRONTEND ZAMAN KİLİDİ: Dönüş takviminin minimum tarihini gidiş tarihine eşitler
+    function updateReturnMinDate() {
+        const depDate = document.getElementById('search-date').value;
+        if(depDate) { 
+            const returnInput = document.getElementById('search-return-date');
+            returnInput.min = depDate; 
+            
+            // Eğer gidiş tarihi değiştirildiğinde dönüş tarihi gidişten geride kalırsa dönüşü temizle
+            if (returnInput.value && returnInput.value < depDate) {
+                returnInput.value = '';
+            }
+        }
+    }
+
+    async function loadCities() {
+        try {
+            const res = await fetch('http://127.0.0.1:5001/api/cities');
+            const cities = await res.json();
+            const from = document.getElementById('search-from');
+            const to = document.getElementById('search-to');
+            from.innerHTML = to.innerHTML = '<option value="">Seçiniz</option>';
+            cities.forEach(c => {
+                const opt = `<option value="${c._id}">${c.city_name}</option>`;
+                from.innerHTML += opt; to.innerHTML += opt;
+            });
+        } catch (e) { console.error("Şehirler yüklenemedi"); }
+    }
+
+    async function fetchFlightsBackendOnly() {
+        try {
+            const res = await fetch(API_URL);
+            allFlights = await res.json();
+        } catch (e) { console.error("Uçuşlar çekilemedi"); }
+    }
+
+    function searchFlights() {
+        const passengerInput = document.getElementById('search-passengers');
+        let passengerCount = parseInt(passengerInput.value) || 1;
+
+        const fromVal = document.getElementById('search-from').value;
+        const toVal = document.getElementById('search-to').value;
+        const dateVal = document.getElementById('search-date').value;
+        const returnDateVal = document.getElementById('search-return-date').value;
+        const tripType = document.querySelector('input[name="trip-type"]:checked').value;
+        const todayStr = new Date().toISOString().split('T')[0];
+
+        if (!fromVal || !toVal || !dateVal) return alert("Lütfen Nereden, Nereye ve Gidiş Tarihi alanlarını doldurun!");
+        if (fromVal === toVal) return alert("Kalkış ve varış şehri aynı olamaz!");
+        
+        // 🔒 FRONTEND EKSTRA DOĞRULAMA ZIRHI
+        if (tripType === 'round-trip') {
+            if (!returnDateVal) return alert("Lütfen dönüş tarihini seçin!");
+            if (returnDateVal < dateVal) {
+                return alert("❌ MANTIKSAL ZAMAN HATASI: Dönüş tarihi, gidiş tarihinden önce olamaz!");
+            }
+        }
+
+        bookingCart = { isRoundTrip: (tripType === 'round-trip'), departureFlight: null, departureClass: null, returnFlight: null, returnClass: null };
+        document.getElementById('initial-message').style.display = 'none';
+
+        let departureFlights = allFlights.filter(f => {
+            const flightDateStr = f.departure_time.split('T')[0];
+            if (flightDateStr < todayStr) return false;
+            if (f.from_city?._id !== fromVal) return false;
+            if (f.to_city?._id !== toVal) return false;
+            if (dateVal && flightDateStr !== dateVal) return false;
+            if (f.business_seats_available < passengerCount && f.economy_seats_available < passengerCount) return false;
+            return true;
+        });
+
+        displaySection('departure', departureFlights);
+
+        if (tripType === 'round-trip') {
+            let returnFlights = allFlights.filter(f => {
+                const flightDateStr = f.departure_time.split('T')[0];
+                if (f.from_city?._id !== toVal) return false; 
+                if (f.to_city?._id !== fromVal) return false;
+                if (returnDateVal && flightDateStr !== returnDateVal) return false;
+                if (f.business_seats_available < passengerCount && f.economy_seats_available < passengerCount) return false;
+                return true;
+            });
+
+            displaySection('return', returnFlights);
+        } else {
+            document.getElementById('return-section').style.display = 'none';
+        }
+    }
+
+    function displaySection(type, flights) {
+        const targetContainer = document.getElementById(`${type}-flights-list`);
+        const targetSection = document.getElementById(`${type}-section`);
+        
+        targetSection.style.display = 'block';
+        targetContainer.innerHTML = '';
+
+        if (flights.length === 0) {
+            targetContainer.innerHTML = `<p style="text-align:center; color:#c2410c; font-weight:bold; padding:25px; background:#fff7ed; border: 1px solid #ffedd5; border-radius:8px;">
+                ⚠️ Bu güzergah veya tarihte uygun ${type === 'departure' ? 'gidiş' : 'dönüş'} uçuşu bulunamadı!
+            </p>`;
+            return;
+        }
+
+        flights.forEach(f => {
+            const depTime = new Date(f.departure_time);
+            const arrTime = new Date(f.arrival_time);
+            
+            const bizBtn = f.business_seats_available > 0 
+                ? `<button class="book-btn" onclick="selectFlightCard(this, '${type}', '${f._id}', 'business')">Seç</button>`
+                : `<button class="book-btn no-seat" disabled>Tükendi</button>`;
+                
+            const ecoBtn = f.economy_seats_available > 0 
+                ? `<button class="book-btn" onclick="selectFlightCard(this, '${type}', '${f._id}', 'economy')">Seç</button>`
+                : `<button class="book-btn no-seat" disabled>Tükendi</button>`;
+
+            targetContainer.innerHTML += `
+                <div class="flight-card" data-id="${f._id}">
+                    <div class="flight-info">
+                        <div class="flight-route">${f.from_city?.city_name} ✈ ${f.to_city?.city_name}</div>
+                        <div class="flight-time">
+                            <strong>Kalkış:</strong> ${depTime.toLocaleString('tr-TR')} <br>
+                            <strong>Varış:</strong> ${arrTime.toLocaleString('tr-TR')}
+                        </div>
+                        <span class="flight-id-badge">${f.flight_id} | ${f.plane?.model || 'Boeing'}</span>
+                    </div>
+                    <div class="booking-options">
+                        <div class="class-box">
+                            <span class="class-title">Economy</span>
+                            <span class="class-price">${Number(f.economy_price).toLocaleString()} TL</span>
+                            <span class="class-seats">${f.economy_seats_available} Koltuk</span>
+                            ${ecoBtn}
+                        </div>
+                        <div class="class-box business">
+                            <span class="class-title">Business</span>
+                            <span class="class-price">${Number(f.business_price).toLocaleString()} TL</span>
+                            <span class="class-seats">${f.business_seats_available} Koltuk</span>
+                            ${bizBtn}
+                        </div>
+                    </div>
+                </div>`;
+        });
+    }
+
+    function selectFlightCard(btnElement, type, flightId, tClass) {
+        const sectionContainer = document.getElementById(`${type}-flights-list`);
+        sectionContainer.querySelectorAll('.flight-card').forEach(card => card.classList.remove('selected-card'));
+        
+        const selectedCard = btnElement.closest('.flight-card');
+        selectedCard.classList.add('selected-card');
+
+        const foundFlight = allFlights.find(f => f._id === flightId);
+
+        if (type === 'departure') {
+            bookingCart.departureFlight = foundFlight;
+            bookingCart.departureClass = tClass;
+        } else {
+            bookingCart.returnFlight = foundFlight;
+            bookingCart.returnClass = tClass;
+        }
+
+        if (bookingCart.isRoundTrip) {
+            if (bookingCart.departureFlight && bookingCart.returnFlight) {
+                // 🔒 SEÇİM ESNASINDA SON KONTROL KİLİDİ: Dönüş uçağının kalkışı gidişin varışından sonra olmalı
+                const depArrTime = new Date(bookingCart.departureFlight.arrival_time);
+                const retDepTime = new Date(bookingCart.returnFlight.departure_time);
+                
+                if (retDepTime < depArrTime) {
+                    selectedCard.classList.remove('selected-card');
+                    bookingCart.returnFlight = null;
+                    bookingCart.returnClass = null;
+                    return alert("❌ SEÇİM HATASI: Seçtiğiniz dönüş uçuşunun kalkış saati, gidiş uçuşunuzun varış saatinden önce olamaz!");
+                }
+                setTimeout(() => { openBookingModal(); }, 300);
+            }
+        } else {
+            bookingCart.returnFlight = null;
+            bookingCart.returnClass = null;
+            setTimeout(() => { openBookingModal(); }, 300);
+        }
+    }
+
+    function openBookingModal() {
+        const passengerInput = document.getElementById('search-passengers');
+        let passengerCount = parseInt(passengerInput.value) || 1;
+
+        if (passengerCount < 1 || isNaN(passengerCount)) {
+            passengerInput.value = 1;
+            passengerCount = 1;
+        }
+
+        const summaryElement = document.getElementById('modal-flight-summary');
+        let summaryHTML = `<strong>Gidiş:</strong> ${bookingCart.departureFlight.flight_id} | ${bookingCart.departureFlight.from_city?.city_name} ➔ ${bookingCart.departureFlight.to_city?.city_name} (${bookingCart.departureClass.toUpperCase()})<br>`;
+        
+        if (bookingCart.isRoundTrip && bookingCart.returnFlight) {
+            summaryHTML += `<strong>Dönüş:</strong> ${bookingCart.returnFlight.flight_id} | ${bookingCart.returnFlight.from_city?.city_name} ➔ ${bookingCart.returnFlight.to_city?.city_name} (${bookingCart.returnClass.toUpperCase()})<br>`;
+        }
+        summaryHTML += `<strong>Yolcu Sayısı:</strong> ${passengerCount} Kişi`;
+        summaryElement.innerHTML = summaryHTML;
+
+        const container = document.getElementById('dynamic-passengers-container');
+        container.innerHTML = ''; 
+        for (let i = 1; i <= passengerCount; i++) {
+            container.innerHTML += `
+                <div class="passenger-section">
+                    <h4>${i}. Yolcu Bilgileri</h4>
+                    <div class="form-group" style="margin-bottom: 10px;">
+                        <label style="color:#475569;">Ad Soyad:</label>
+                        <input type="text" class="p-name" required placeholder="Örn: Ahmet Yılmaz" style="border: 1px solid #cbd5e1 !important; border-radius: 6px !important; padding: 10px !important;">
+                    </div>
+                    <div class="form-group">
+                        <label style="color:#475569;">T.C. Kimlik Numarası:</label>
+                        <input type="text" class="p-tckn" required maxlength="11" placeholder="11 Haneli TCKN" style="border: 1px solid #cbd5e1 !important; border-radius: 6px !important; padding: 10px !important;">
+                    </div>
+                </div>`;
+        }
+        
+        backToPassengerStep();
+        document.getElementById('booking-modal').style.display = 'flex';
+    }
+
+    function closeBookingModal() {
+        document.getElementById('booking-modal').style.display = 'none';
+        document.getElementById('passenger-form').reset();
+        document.getElementById('payment-form').reset();
+        document.getElementById('modal-title').style.display = 'block';
+        document.querySelector('.close-modal').style.display = 'block';
+    }
+
+    function formatCardNumber(input) {
+        let value = input.value.replace(/\D/g, ''); 
+        input.value = value.match(/.{1,4}/g)?.join('-') || value;
+    }
+
+    function validateTCKN(tckn) {
+        if (tckn.length !== 11) return false;
+        if (tckn[0] === '0') return false; 
+        
+        let digits = tckn.split('').map(Number);
+        const allSame = digits.every(d => d === digits[0]);
+        if (allSame) return false;
+
+        let oddSum = digits[0] + digits[2] + digits[4] + digits[6] + digits[8];  
+        let evenSum = digits[1] + digits[3] + digits[5] + digits[7];            
+        
+        let d10 = ((oddSum * 7) - evenSum) % 10;
+        if (d10 < 0) d10 += 10;
+        if (d10 !== digits[9]) return false; 
+
+        let totalSum = 0;
+        for (let i = 0; i < 10; i++) totalSum += digits[i];
+        if (totalSum % 10 !== digits[10]) return false; 
+
+        return true;
+    }
+
+    function goToPaymentStep(event) {
+        event.preventDefault();
+        
+        const phoneNo = document.getElementById('passenger_phone').value;
+        if (phoneNo.length < 14) {
+            return alert("❌ HATA: Telefon numarası eksik veya hatalı! Lütfen 05XX-XXX-XX-XX formatında tam girin.");
+        }
+
+        const nameInputs = document.querySelectorAll('.p-name');
+        const tcknInputs = document.querySelectorAll('.p-tckn');
+        let tcknSet = new Set(); 
+        const nameRegex = /^[a-zA-ZçÇğĞıİöÖşŞüÜ\s]+$/;
+
+        for (let i = 0; i < nameInputs.length; i++) {
+            let nameVal = nameInputs[i].value.trim();
+            let tcknVal = tcknInputs[i].value.trim();
+            let passengerNo = i + 1;
+
+            if (!nameRegex.test(nameVal)) {
+                return alert("❌ HATA: İsim soyisim alanında rakam, sayı veya özel karakter bulunamaz!");
+            }
+
+            let nameParts = nameVal.split(/\s+/); 
+            if (nameParts.length < 2) {
+                return alert("❌ HATA: Havacılık kuralları gereği bilet üzerinde en az bir AD ve bir SOYAD bulunmalıdır!");
+            }
+
+            for (let part of nameParts) {
+                if (part.length < 2) {
+                    return alert("❌ HATA: İsim veya soyismin her bir kelimesi en az 2 harften oluşmalıdır!");
+                }
+            }
+
+            if (!validateTCKN(tcknVal)) {
+                return alert("❌ HATA: Girdiğiniz T.C. Kimlik Numarası geçersiz veya sahte algoritma barındırıyor!");
+            }
+
+            if (tcknSet.has(tcknVal)) {
+                return alert("❌ MÜKERRER YOLCU HATASI: Aynı uçuşta birden fazla yolcuya aynı T.C. Kimlik Numarası girilemez!");
+            }
+            tcknSet.add(tcknVal);
+        }
+
+        document.getElementById('modal-title').innerText = "2. Adım: Güvenli Ödeme";
+        document.getElementById('step-passenger').style.display = 'none';
+        document.getElementById('step-payment').style.display = 'block';
+    }
+
+    function backToPassengerStep() {
+        document.getElementById('modal-title').innerText = "Yolcu Bilgileri";
+        document.getElementById('step-passenger').style.display = 'block';
+        document.getElementById('step-payment').style.display = 'none';
+        document.getElementById('step-loading').style.display = 'none';
+        document.getElementById('step-success').style.display = 'none';
+    }
+
+    function startPaymentProcess(event) {
+        event.preventDefault();
+        
+        const cardNo = document.getElementById('card_number').value;
+        if(cardNo.length < 19) return alert("HATA: Eksik kart numarası!");
+
+        const expiryVal = document.getElementById('card_expiry').value;
+        const parts = expiryVal.split('/');
+        
+        if (parts.length === 2) {
+            const inputMonth = parseInt(parts[0], 10);
+            const inputYear = parseInt("20" + parts[1], 10); 
+
+            const now = new Date();
+            const currentMonth = now.getMonth() + 1; 
+            const currentYear = now.getFullYear();   
+            const maxYear = currentYear + 10; 
+
+            if (inputYear < currentYear || (inputYear === currentYear && inputMonth < currentMonth)) {
+                return alert("❌ GEÇERSİZ KART: Girdiğiniz kredi kartının son kullanma tarihi geçmiş!");
+            }
+
+            if (inputYear > maxYear || (inputYear === maxYear && inputMonth > currentMonth)) {
+                return alert("❌ GEÇERSİZ KART: Kartın son kullanma tarihi maksimum 10 yıl sonrası olabilir! Ödeme reddedildi.");
+            }
+        } else {
+            return alert("HATA: Geçersiz tarih formatı! Lütfen AA/YY şeklinde girin.");
+        }
+
+        document.getElementById('modal-title').style.display = 'none';
+        document.querySelector('.close-modal').style.display = 'none'; 
+        document.getElementById('step-payment').style.display = 'none';
+        document.getElementById('step-loading').style.display = 'block';
+
+        setTimeout(async () => { await executeFinalBooking(); }, 3000);
+    }
+
+    async function executeFinalBooking() {
+        const passengerCount = parseInt(document.getElementById('search-passengers').value) || 1;
+        const targetEmail = document.getElementById('passenger_email').value;
+
+        const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+        let randomPnr = ""; for (let i = 0; i < 6; i++) randomPnr += chars.charAt(Math.floor(Math.random() * chars.length));
+        const finalPnr = "MSKU" + randomPnr;
+
+        const nameInputs = document.querySelectorAll('.p-name');
+        const tcknInputs = document.querySelectorAll('.p-tckn');
+        let passengersList = [];
+        for (let i = 0; i < passengerCount; i++) { passengersList.push({ name: nameInputs[i].value, tckn: tcknInputs[i].value }); }
+
+        const requestPayload = { 
+            name: passengersList[0].name, 
+            tckn: passengersList[0].tckn, 
+            email: targetEmail, 
+            phone: document.getElementById('passenger_phone').value, 
+            pnr: finalPnr, 
+            all_passengers: passengersList 
+        };
+
+        try {
+            const res = await fetch(`${API_URL}/book/${bookingCart.departureFlight._id}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ num_tickets: passengerCount, ticket_class: bookingCart.departureClass, passenger: requestPayload })
+            });
+
+            if (!res.ok) {
+                const err = await res.json();
+                alert(`❌ Gidiş Uçuşu Hatası: ${err.message}`);
+                return backToPassengerStep();
+            }
+
+            if (bookingCart.isRoundTrip && bookingCart.returnFlight) {
+                const resRet = await fetch(`${API_URL}/book/${bookingCart.returnFlight._id}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ num_tickets: passengerCount, ticket_class: bookingCart.returnClass, passenger: requestPayload })
+                });
+
+                if (!resRet.ok) {
+                    const err = await resRet.json();
+                    alert(`❌ Dönüş Uçuşu Hatası: ${err.message}`);
+                    return backToPassengerStep();
+                }
+            }
+
+            document.getElementById('generated-pnr').innerText = finalPnr;
+            document.getElementById('sent-email-target').innerText = targetEmail;
+            document.getElementById('step-loading').style.display = 'none';
+            document.getElementById('step-success').style.display = 'block';
+            
+            await fetchFlightsBackendOnly();
+            searchFlights(); 
+
+        } catch (e) {
+            alert("Bağlantı hatası oluştu!");
+            backToPassengerStep();
+        }
+    }
+
+    window.onload = async () => {
+        loadCities();
+        await fetchFlightsBackendOnly();
+        document.getElementById('search-date').min = new Date().toISOString().split('T')[0];
+    };
+</script>
+</body>
+</html>

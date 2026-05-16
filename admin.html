@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>FlyTicket - Admin Yönetim Paneli</title>
+    <style>
+        /* 🌌 GLOBAL DARK THEME & BACKGROUND */
+        body { 
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; 
+            margin: 0; 
+            padding: 20px; 
+            background: radial-gradient(circle at 50% 50%, #1e293b 0%, #0f172a 100%);
+            color: #f8fafc; 
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+        .container { max-width: 1150px; margin: auto; display: none; } /* Giriş yapana kadar gizli */
+        
+        /* 🔒 MODERN LOGIN SCREEN TASARIMI */
+        .login-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            display: flex; justify-content: center; align-items: center;
+            z-index: 2000;
+        }
+        .login-card {
+            background: rgba(30, 41, 59, 0.6);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            padding: 40px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            text-align: center;
+        }
+        .login-card h2 { margin-top: 0; color: #38bdf8; font-size: 1.8em; font-weight: 800; }
+        .login-card p { color: #94a3b8; font-size: 0.9em; margin-bottom: 25px; }
+
+        /* 💎 CARDS & FORM ELEMENTS (GLASSMORPHISM) */
+        .form-card { 
+            background: rgba(30, 41, 59, 0.4); 
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 25px; 
+            border-radius: 12px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2); 
+            margin-bottom: 30px; 
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-top: 4px solid #2563eb; 
+        }
+        .form-card h3 { margin-top: 0; color: #38bdf8; }
+        .form-group { margin-bottom: 15px; text-align: left; }
+        .flex-row { display: flex; gap: 15px; }
+        .flex-row > div { flex: 1; }
+        
+        label { display: block; margin-bottom: 8px; font-weight: 600; color: #94a3b8; font-size: 0.85em; text-transform: uppercase; letter-spacing: 0.5px; }
+        input, select { 
+            width: 100%; 
+            padding: 12px; 
+            border: 1px solid rgba(255, 255, 255, 0.1); 
+            border-radius: 6px; 
+            box-sizing: border-box; 
+            font-size: 1em; 
+            background-color: rgba(15, 23, 42, 0.6); 
+            color: #f8fafc;
+            transition: 0.3s;
+        }
+        input:focus, select:focus { outline: none; border-color: #38bdf8; box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2); }
+        select option { background-color: #1e293b; color: #f8fafc; }
+
+        button { 
+            width: 100%; 
+            padding: 14px; 
+            background: linear-gradient(135deg, #0284c7, #2563eb); 
+            color: white; 
+            border: none; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            font-size: 16px; 
+            font-weight: bold; 
+            transition: 0.3s; 
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);
+        }
+        button:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.5); }
+        
+        /* TAB VE SEKMELER */
+        .tabs-container { margin-top: 40px; }
+        .tabs { display: flex; gap: 10px; border-bottom: 2px solid rgba(255,255,255,0.1); margin-bottom: 20px; }
+        .tab-btn { background: rgba(255,255,255,0.05); color: #94a3b8; border: none; padding: 12px 24px; font-size: 15px; font-weight: bold; border-radius: 6px 6px 0 0; cursor: pointer; transition: 0.2s; width: auto; }
+        .tab-btn:hover { background: rgba(255,255,255,0.1); color: #f8fafc; }
+        .tab-btn.active { background: #2563eb; color: white; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* TABLO SİLİNDİRİ VE DIZAYNY */
+        table { width: 100%; border-collapse: collapse; background: rgba(30, 41, 59, 0.2); border-radius: 8px; overflow: hidden; border: 1px solid rgba(255,255,255,0.05); }
+        th, td { border-bottom: 1px solid rgba(255,255,255,0.05); padding: 14px; text-align: left; }
+        th { background-color: #2563eb; color: white; font-weight: 600; }
+        .past-table th { background-color: #475569; }
+        tr:hover { background-color: rgba(255,255,255,0.02); }
+        
+        .flight-link { color: #38bdf8; font-weight: bold; text-decoration: none; border-bottom: 1px dashed #38bdf8; cursor: pointer; }
+        .flight-link:hover { color: #7dd3fc; border-bottom-style: solid; }
+
+        /* İŞLEM BUTON GRUPLARI */
+        .btn-group { display: flex; gap: 8px; }
+        .edit-btn { background: linear-gradient(135deg, #eab308, #ca8a04); width: auto; padding: 8px 14px; font-size: 12px; color: #0f172a; border-radius: 4px; box-shadow: none; font-weight: bold; }
+        .edit-btn:hover { box-shadow: 0 4px 12px rgba(234,179,8,0.4); }
+        .delete-btn { background: linear-gradient(135deg, #ef4444, #dc2626); width: auto; padding: 8px 14px; font-size: 12px; border-radius: 4px; box-shadow: none; }
+        .delete-btn:hover { box-shadow: 0 4px 12px rgba(239,68,68,0.4); }
+        
+        .seat-badge { display: inline-block; padding: 4px 10px; border-radius: 6px; font-size: 0.8em; font-weight: bold; margin-top: 5px; }
+        .biz-badge { background: rgba(234, 179, 8, 0.1); color: #facc15; border: 1px solid rgba(234, 179, 8, 0.2); }
+        .eco-badge { background: rgba(56, 189, 248, 0.1); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.2); }
+        small { color: #94a3b8; font-size: 0.85em; display: block; margin-top: 4px; }
+        
+        /* MODAL POPUP DESIGN */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(4px); z-index: 1000; justify-content: center; align-items: center; }
+        .modal-card { background: #1e293b; padding: 30px; border-radius: 12px; width: 100%; max-width: 850px; max-height: 80vh; overflow-y: auto; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.3); position: relative; border: 1px solid rgba(255, 255, 255, 0.1); }
+        .modal-header { font-size: 1.4em; font-weight: bold; color: #38bdf8; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; }
+        .close-modal { cursor: pointer; font-size: 1.3em; color: #94a3b8; }
+        .close-modal:hover { color: #ef4444; }
+        .p-badge { padding: 4px 8px; border-radius: 4px; font-size: 0.8em; font-weight: bold; text-transform: uppercase; }
+        .p-badge.economy { background-color: rgba(56, 189, 248, 0.15); color: #38bdf8; }
+        .p-badge.business { background-color: rgba(234, 179, 8, 0.15); color: #facc15; }
+        .highlight-form { animation: highlight 1.5s ease-in-out; }
+        @keyframes highlight { 0% { background-color: transparent; } 50% { background-color: rgba(59, 130, 246, 0.2); } 100% { background-color: transparent; } }
+    </style>
+</head>
+<body>
+
+<div id="login-screen" class="login-overlay">
+    <div class="login-card">
+        <h2>Yönetici Girişi</h2>
+        <p>MSKU Havayolları Operasyon Kontrol Merkezi</p>
+        <form onsubmit="handleLogin(event)">
+            <div class="form-group">
+                <label>Kullanıcı Adı:</label>
+                <input type="text" id="login_username" required placeholder="Kullanıcı adı girin">
+            </div>
+            <div class="form-group" style="margin-bottom: 25px;">
+                <label>Güvenlik Şifresi:</label>
+                <input type="password" id="login_password" required placeholder="••••••••">
+            </div>
+            <button type="submit">Sisteme Güvenli Giriş Yap</button>
+        </form>
+    </div>
+</div>
+
+<div id="admin-content" class="container">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+        <h1>Yönetim Kontrol Paneli</h1>
+        <button onclick="handleLogout()" style="width:auto; padding:8px 16px; background:rgba(239,68,68,0.2); color:#f87171; border:1px solid rgba(239,68,68,0.3); box-shadow:none;">Oturumu Kapat</button>
+    </div>
+
+    <div id="main-form" class="form-card">
+        <h3 id="form-title">Yeni Uçuş Planla (Filo ve Pist Kontrollü)</h3>
+        <div class="form-group">
+            <label>Uçuş ID (Format: MSKU123):</label>
+            <input type="text" id="flight_id" placeholder="MSKU000">
+        </div>
+        <div class="flex-row">
+            <div class="form-group">
+                <label>Nereden:</label>
+                <select id="from_city"></select>
+            </div>
+            <div class="form-group">
+                <label>Nereye:</label>
+                <select id="to_city"></select>
+            </div>
+        </div>
+        <div class="flex-row">
+            <div class="form-group">
+                <label>Kalkış Zamanı:</label>
+                <input type="datetime-local" id="departure_time">
+            </div>
+            <div class="form-group">
+                <label>Varış Zamanı:</label>
+                <input type="datetime-local" id="arrival_time">
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Uçak Seçimi (Filodan):</label>
+            <select id="plane_id"></select>
+        </div>
+        <div class="flex-row">
+            <div class="form-group">
+                <label>Business Fiyat (TL):</label>
+                <input type="number" id="business_price" placeholder="Örn: 5000">
+            </div>
+            <div class="form-group">
+                <label>Economy Fiyat (TL):</label>
+                <input type="number" id="economy_price" placeholder="Örn: 1500">
+            </div>
+        </div>
+        <button id="submit-btn" onclick="addOrUpdateFlight()">UÇUŞU SİSTEME EKLE</button>
+    </div>
+
+    <div class="tabs-container">
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('upcoming')">Gelecek Seferler (Upcoming)</button>
+            <button class="tab-btn" onclick="switchTab('past')">Geçmiş Seferler (Past)</button>
+        </div>
+
+        <div id="upcoming-tab" class="tab-content active">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Uçuş ID</th>
+                        <th>Güzergah</th>
+                        <th>Zamanlama</th>
+                        <th>Uçak / Kapasite</th>
+                        <th>Sınıf Fiyatları</th>
+                        <th>İşlem</th>
+                    </tr>
+                </thead>
+                <tbody id="upcoming-flights-body"></tbody>
+            </table>
+        </div>
+
+        <div id="past-tab" class="tab-content">
+            <table class="past-table">
+                <thead>
+                    <tr>
+                        <th>Uçuş ID</th>
+                        <th>Güzergah</th>
+                        <th>Zamanlama</th>
+                        <th>Uçak / Kapasite</th>
+                        <th>Sınıf Fiyatları</th>
+                        <th>İşlem</th>
+                    </tr>
+                </thead>
+                <tbody id="past-flights-body"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div id="passenger-modal" class="modal-overlay">
+    <div class="modal-card">
+        <div class="modal-header">
+            <span id="modal-flight-title">Uçuş Yolcu Listesi</span>
+            <span class="close-modal" onclick="closePassengerModal()">&times;</span>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Yolcu Adı Soyadı</th>
+                    <th>T.C. Kimlik No</th>
+                    <th>E-Posta Adresi</th>
+                    <th>Telefon Numarası</th>
+                    <th>Bilet Sınıfı</th>
+                </tr>
+            </thead>
+            <tbody id="modal-passengers-body"></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    const API_URL = 'http://127.0.0.1:5001/api/flights';
+    let currentEditingFlightId = null; // Düzenleme durumunu hafızada tutacak kilit kuralı
+    let cachedFlightsList = []; // Formu doldururken anlık aramayı önleyen hafıza havuzu
+
+    // 🔒 GİRİŞ KONTROL MECHANISM (BUSINESS LOGIC)
+    function handleLogin(event) {
+        event.preventDefault();
+        const user = document.getElementById('login_username').value.trim();
+        const pass = document.getElementById('login_password').value;
+
+        if (user === 'admin' && pass === 'msku123') {
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('admin-content').style.display = 'block';
+            
+            loadCities(); 
+            loadPlanes(); 
+            loadFlights();
+            document.getElementById('departure_time').min = new Date().toISOString().slice(0, 16);
+        } else {
+            alert("❌ GİRİŞ REDDEDİLDİ: Hatalı kullanıcı adı veya güvenlik şifresi!");
+        }
+    }
+
+    function handleLogout() {
+        location.reload(); // Değişkenleri ve form durumlarını sıfırlamak için en güvenli çıkış lojiği
+    }
+
+    function switchTab(tabName) {
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+        if(tabName === 'upcoming') {
+            document.querySelector("button[onclick=\"switchTab('upcoming')\"]").classList.add('active');
+            document.getElementById('upcoming-tab').classList.add('active');
+        } else {
+            document.querySelector("button[onclick=\"switchTab('past')\"]").classList.add('active');
+            document.getElementById('past-tab').classList.add('active');
+        }
+    }
+
+    async function loadCities() {
+        try {
+            const res = await fetch('http://127.0.0.1:5001/api/cities');
+            const cities = await res.json();
+            const from = document.getElementById('from_city');
+            const to = document.getElementById('to_city');
+            from.innerHTML = to.innerHTML = '<option value="">Şehir Seçin</option>';
+            cities.forEach(c => {
+                const opt = `<option value="${c._id}">${c.city_name}</option>`;
+                from.innerHTML += opt; to.innerHTML += opt;
+            });
+        } catch (e) { console.error("Şehirler yüklenemedi", e); }
+    }
+
+    async function loadPlanes() {
+        try {
+            const res = await fetch(`${API_URL}/planes`);
+            const planes = await res.json();
+            const ps = document.getElementById('plane_id');
+            ps.innerHTML = '<option value="">Uçak Seçiniz...</option>';
+            planes.forEach(p => {
+                ps.innerHTML += `<option value="${p._id}">${p.plane_id} - ${p.model} (B: ${p.business_capacity} / E: ${p.economy_capacity})</option>`;
+            });
+        } catch (e) { console.error("Uçak listesi alınamadı", e); }
+    }
+
+    // ISO formatındaki tarihi datetime-local girdisinin (YYYY-MM-DDTHH:MM) anlayacağı biçime getiren süzgeç
+    function formatToLocalInput(dateString) {
+        const d = new Date(dateString);
+        const pad = (n) => n.toString().padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    async function loadFlights() {
+        try {
+            const res = await fetch(API_URL);
+            cachedFlightsList = await res.json();
+            const upcomingBody = document.getElementById('upcoming-flights-body');
+            const pastBody = document.getElementById('past-flights-body');
+            upcomingBody.innerHTML = pastBody.innerHTML = '';
+            const now = new Date();
+
+            cachedFlightsList.forEach(f => {
+                const bizPrice = f.business_price ? Number(f.business_price).toLocaleString() : '---';
+                const ecoPrice = f.economy_price ? Number(f.economy_price).toLocaleString() : '---';
+                const departureDate = new Date(f.departure_time);
+
+                const rowHTML = `
+                    <tr>
+                        <td><a class="flight-link" onclick="openPassengerModal('${f._id}', '${f.flight_id}')">${f.flight_id}</a></td>
+                        <td>${f.from_city?.city_name || '---'} -> ${f.to_city?.city_name || '---'}</td>
+                        <td>${departureDate.toLocaleString()}<small>Varış: ${new Date(f.arrival_time).toLocaleString()}</small></td>
+                        <td>${f.plane ? `${f.plane.plane_id} (${f.plane.model})` : '---'}<br><span class="seat-badge biz-badge">B: ${f.business_seats_available} Boş</span> <span class="seat-badge eco-badge">E: ${f.economy_seats_available} Boş</span></td>
+                        <td>B: ${bizPrice} TL<br>E: ${ecoPrice} TL</td>
+                        <td>
+                            <div class="btn-group">
+                                <button class="edit-btn" onclick="startEditFlight('${f._id}')">Düzenle</button>
+                                <button class="delete-btn" onclick="deleteFlight('${f._id}')">Sil</button>
+                            </div>
+                        </td>
+                    </tr>`;
+
+                if (departureDate < now) pastBody.innerHTML += rowHTML;
+                else upcomingBody.innerHTML += rowHTML;
+            });
+        } catch (e) { console.error("Uçuşlar listelenemedi", e); }
+    }
+
+    // 🔁 GÜNCELLEME MODUNU AÇIP VERİLERİ FORMA DAĞITAN MEKANİZMA 🔁
+    function startEditFlight(id) {
+        const flight = cachedFlightsList.find(f => f._id === id);
+        if (!flight) return;
+
+        currentEditingFlightId = id; // Edit lojiğini kilitle
+
+        // Girdileri mevcut uçuş bilgileriyle eşitle
+        document.getElementById('flight_id').value = flight.flight_id;
+        document.getElementById('flight_id').disabled = true; // Sefer kodu kilitlenme zırhı
+        document.getElementById('from_city').value = flight.from_city?._id || '';
+        document.getElementById('to_city').value = flight.to_city?._id || '';
+        document.getElementById('departure_time').value = formatToLocalInput(flight.departure_time);
+        document.getElementById('arrival_time').value = formatToLocalInput(flight.arrival_time);
+        document.getElementById('plane_id').value = flight.plane?._id || '';
+        document.getElementById('business_price').value = flight.business_price || '';
+        document.getElementById('economy_price').value = flight.economy_price || '';
+
+        // Görsel durumu güncelle
+        document.getElementById('form-title').innerText = `✏️ Sefer Düzenle: ${flight.flight_id}`;
+        document.getElementById('submit-btn').innerText = "UÇUŞ DETAYLARINI GÜNCELLE";
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Hem ekleme hem güncellemeyi tek bir butondan yöneten akıllı karar lojiği
+    async function addOrUpdateFlight() {
+        const data = {
+            flight_id: document.getElementById('flight_id').value,
+            from_city: document.getElementById('from_city').value,
+            to_city: document.getElementById('to_city').value,
+            departure_time: document.getElementById('departure_time').value,
+            arrival_time: document.getElementById('arrival_time').value,
+            plane_id: document.getElementById('plane_id').value,
+            business_price: document.getElementById('business_price').value,
+            economy_price: document.getElementById('economy_price').value
+        };
+
+        let method = 'POST';
+        let url = `${API_URL}/add`;
+
+        // Eğer bir ID hafızaya kilitlendiyse rotayı otomatik PUT/edit moduna geçir
+        if (currentEditingFlightId) {
+            method = 'PUT';
+            url = `${API_URL}/edit/${currentEditingFlightId}`;
+        }
+
+        try {
+            const res = await fetch(url, {
+                method: method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            const result = await res.json();
+
+            if (res.ok) {
+                alert(currentEditingFlightId ? "BAŞARILI: Uçuş operasyon detayları güncellendi!" : "BAŞARILI: Uçuş planı oluşturuldu!");
+                resetFormState();
+                loadFlights();
+            } else {
+                alert("MANTIKSAL HATA: " + result.message);
+            }
+        } catch (err) { alert("Sunucu bağlantı hatası!"); }
+    }
+
+    function resetFormState() {
+        currentEditingFlightId = null;
+        document.getElementById('flight_id').value = "";
+        document.getElementById('flight_id').disabled = false;
+        document.getElementById('from_city').value = "";
+        document.getElementById('to_city').value = "";
+        document.getElementById('departure_time').value = "";
+        document.getElementById('arrival_time').value = "";
+        document.getElementById('plane_id').value = "";
+        document.getElementById('business_price').value = "";
+        document.getElementById('economy_price').value = "";
+        document.getElementById('form-title').innerText = "Yeni Uçuş Planla (Filo ve Pist Kontrollü)";
+        document.getElementById('submit-btn').innerText = "UÇUŞU SİSTEME EKLE";
+    }
+
+    async function openPassengerModal(mongoId, flightCode) {
+        document.getElementById('modal-flight-title').innerText = `✈️ ${flightCode} Sefer Sayılı Yolcu Manifestosu`;
+        const tbody = document.getElementById('modal-passengers-body');
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:15px;">Yolcular listeleniyor...</td></tr>`;
+        document.getElementById('passenger-modal').style.display = 'flex';
+
+        try {
+            const res = await fetch(`${API_URL}/${mongoId}/passengers`);
+            const passengers = await res.json();
+            tbody.innerHTML = '';
+
+            if (!passengers || passengers.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#94a3b8; padding:20px; font-style:italic;">Bu uçuşa henüz hiçbir yolcu bilet kesmemiştir.</td></tr>`;
+                return;
+            }
+
+            let index = 1;
+            passengers.forEach(p => {
+                const badge = `<span class="p-badge ${p.ticket_class}">${p.ticket_class}</span>`;
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${index++}</td>
+                        <td style="font-weight:bold; color:#f8fafc;">${p.name}</td>
+                        <td><code>${p.tckn}</code></td>
+                        <td>${p.email}</td>
+                        <td>${p.phone}</td>
+                        <td>${badge}</td>
+                    </tr>`;
+            });
+        } catch (e) { 
+            tbody.innerHTML = `<tr><td colspan="6" style="color:red; text-align:center; padding:15px;">Hata oluştu!</td></tr>`; 
+        }
+    }
+
+    function closePassengerModal() { document.getElementById('passenger-modal').style.display = 'none'; }
+
+    async function deleteFlight(id) {
+        if(!confirm("Emin misiniz?")) return;
+        const res = await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+        if(res.ok) {
+            if(currentEditingFlightId === id) resetFormState(); // Düzenlenen uçuş silindiyse formu temizle
+            loadFlights();
+        }
+    }
+</script>
+</body>
+</html>
